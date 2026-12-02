@@ -1,0 +1,26 @@
+# kubectl apply -k infra/k8s   (after creating secrets.env from secrets.env.example)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: campus-twin
+resources:
+  - namespace.yaml
+  - mosquitto.yaml
+  - postgres.yaml
+  - backend.yaml
+  - simulator.yaml
+  - frontend.yaml
+  - ingress.yaml
+configMapGenerator:
+  - name: mosquitto-config
+    files: [mosquitto.conf]
+secretGenerator:
+  - name: campus-twin-secrets
+    envs: [secrets.env]
+# Point these at your registry (e.g. Amazon ECR) for a real cluster.
+images:
+  - name: campus-twin/backend
+    newTag: "0.1.0"
+  - name: campus-twin/simulator
+    newTag: "0.1.0"
+  - name: campus-twin/frontend
+    newTag: "0.1.0"

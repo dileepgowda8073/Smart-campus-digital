@@ -1,0 +1,120 @@
+# Smart Campus Digital Twin - full local cloud stack
+#   docker compose up --build
+# Dashboard http://localhost:3000 | API http://localhost:8000/docs
+# Grafana http://localhost:3001  | Prometheus http://localhost:9090 | S3 browser http://localhost:8888
+name: campus-twin
+
+x-mqtt-env: &mqtt-env
+  MQTT_HOST: mosquitto
+  MQTT_PORT: "1883"
+  MQTT_USERNAME: ${MQTT_USERNAME:-campus}
+  MQTT_PASSWORD: ${MQTT_PASSWORD:-change-me-mqtt}
+
+services:
+  # ---------- Communication layer ----------
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-campus}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-change-me-mqtt}
+    command: >
+      sh -c "touch /mosquitto/data/passwd && chmod 0700 /mosquitto/data/passwd &&
+             mosquitto_passwd -b /mosquitto/data/passwd \"$$MQTT_USERNAME\" \"$$MQTT_PASSWORD\" &&
+             chown mosquitto:mosquitto /mosquitto/data/passwd &&
+             exec mosquitto -c /mosquitto/config/mosquitto.conf"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    ports: ["1883:1883", "9001:9001"]
+    restart: unless-stopped
+
+  # ---------- IoT / sensor layer (virtual ESP32 nodes) ----------
+  simulator:
+    build: { context: ., dockerfile: simulator/Dockerfile }
+    image: campus-twin/simulator:0.1.0
+    environment:
+      <<: *mqtt-env
+      SIM_SPEED: ${SIM_SPEED:-30}
+      SIM_START_HOUR: ${SIM_START_HOUR:-8.5}
+      PUBLISH_INTERVAL: "2"
+      HVAC_FAULT_RATE_PER_HOUR: ${HVAC_FAULT_RATE_PER_HOUR:-0.3}   # AC failures per campus hour (found by the ML detector)
+      SIM_EXCLUDE: ${SIM_EXCLUDE:-}   # e.g. C101 when a real ESP32 is installed there
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+  # ---------- Data layer ----------
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-twin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-campus_twin}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  s3:  # SeaweedFS: S3-compatible object storage, stands in for Amazon S3 locally
+    image: chrislusf/seaweedfs:3.80
+    command: server -dir=/data -s3 -s3.port=8333 -filer -ip.bind=0.0.0.0
+    volumes: [s3-data:/data]
+    ports: ["8333:8333", "8888:8888"]
+    restart: unless-stopped
+
+  # ---------- Ingestion, processing, twin management ----------
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    image: campus-twin/backend:0.1.0
+    environment:
+      <<: *mqtt-env
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-twin}:${POSTGRES_PASSWORD:-change-me-postgres}@postgres:5432/${POSTGRES_DB:-campus_twin}
+      S3_BUCKET: ${S3_BUCKET:-campus-twin-archive}
+      S3_ENDPOINT_URL: http://s3:8333
+      S3_CREATE_BUCKET: "true"
+      ARCHIVE_INTERVAL_SECONDS: "120"
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_DEFAULT_REGION: us-east-1
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+    depends_on:
+      postgres: { condition: service_healthy }
+      mosquitto: { condition: service_started }
+      s3: { condition: service_started }
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
+  # ---------- Application & visualization layer ----------
+  frontend:
+    build: ./frontend
+    image: campus-twin/frontend:0.1.0
+    depends_on: [backend]
+    ports: ["3000:80"]
+    restart: unless-stopped
+
+  # ---------- Monitoring ----------
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: [./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    ports: ["9090:9090"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me-grafana}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+    ports: ["3001:3000"]
+    restart: unless-stopped
+
+volumes:
+  mosquitto-data:
+  postgres-data:
+  s3-data:

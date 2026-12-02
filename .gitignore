@@ -1,0 +1,22 @@
+# secrets
+.env
+infra/k8s/secrets.env
+firmware/**/config.h
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+.pytest_cache/
+
+# node
+node_modules/
+dist/
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

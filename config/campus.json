@@ -1,0 +1,664 @@
+{
+  "name": "Smart Campus",
+  "map": {
+    "width": 1000,
+    "height": 640
+  },
+  "demand_limit_kw": 80,
+  "buildings": [
+    {
+      "id": "A",
+      "name": "Academic Block A",
+      "meter": "EM-A",
+      "backup_kw": 6,
+      "critical_kw": 2,
+      "shape": {
+        "x": 40,
+        "y": 40,
+        "w": 426,
+        "h": 200
+      }
+    },
+    {
+      "id": "B",
+      "name": "Academic Block B",
+      "meter": "EM-B",
+      "backup_kw": 6,
+      "critical_kw": 2,
+      "shape": {
+        "x": 40,
+        "y": 270,
+        "w": 426,
+        "h": 200
+      }
+    },
+    {
+      "id": "LAB",
+      "name": "Laboratory Block",
+      "meter": "EM-LAB",
+      "backup_kw": 15,
+      "critical_kw": 12,
+      "shape": {
+        "x": 500,
+        "y": 40,
+        "w": 265,
+        "h": 200
+      }
+    },
+    {
+      "id": "LIB",
+      "name": "Central Library",
+      "meter": "EM-LIB",
+      "backup_kw": 5,
+      "critical_kw": 3,
+      "shape": {
+        "x": 500,
+        "y": 270,
+        "w": 265,
+        "h": 200
+      }
+    },
+    {
+      "id": "PARK",
+      "name": "Parking",
+      "meter": null,
+      "backup_kw": 0,
+      "critical_kw": 0,
+      "shape": {
+        "x": 800,
+        "y": 40,
+        "w": 170,
+        "h": 430
+      }
+    },
+    {
+      "id": "UTIL",
+      "name": "Utilities (Water)",
+      "meter": null,
+      "backup_kw": 0,
+      "critical_kw": 0,
+      "shape": {
+        "x": 40,
+        "y": 505,
+        "w": 260,
+        "h": 115
+      }
+    }
+  ],
+  "building_base_kw": {
+    "A": 1.2,
+    "B": 1.2,
+    "LAB": 2.0,
+    "LIB": 0.8
+  },
+  "assets": [
+    {
+      "id": "C101",
+      "name": "Classroom 101",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 50,
+        "y": 50,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C102",
+      "name": "Classroom 102",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 132,
+        "y": 50,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C103",
+      "name": "Classroom 103",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 214,
+        "y": 50,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C104",
+      "name": "Classroom 104",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 296,
+        "y": 50,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C105",
+      "name": "Classroom 105",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 378,
+        "y": 50,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C106",
+      "name": "Classroom 106",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 50,
+        "y": 155,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C107",
+      "name": "Classroom 107",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 132,
+        "y": 155,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C108",
+      "name": "Classroom 108",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 214,
+        "y": 155,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C109",
+      "name": "Classroom 109",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 296,
+        "y": 155,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C110",
+      "name": "Classroom 110",
+      "type": "classroom",
+      "building": "A",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 378,
+        "y": 155,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "COR-A",
+      "name": "Corridor A",
+      "type": "corridor",
+      "building": "A",
+      "shape": {
+        "x": 50,
+        "y": 128,
+        "w": 406,
+        "h": 24
+      }
+    },
+    {
+      "id": "C201",
+      "name": "Classroom 201",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 50,
+        "y": 280,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C202",
+      "name": "Classroom 202",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 132,
+        "y": 280,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C203",
+      "name": "Classroom 203",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 214,
+        "y": 280,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C204",
+      "name": "Classroom 204",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 296,
+        "y": 280,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C205",
+      "name": "Classroom 205",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 378,
+        "y": 280,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C206",
+      "name": "Classroom 206",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 50,
+        "y": 385,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C207",
+      "name": "Classroom 207",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 132,
+        "y": 385,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C208",
+      "name": "Classroom 208",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 214,
+        "y": 385,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C209",
+      "name": "Classroom 209",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 40,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 296,
+        "y": 385,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "C210",
+      "name": "Classroom 210",
+      "type": "classroom",
+      "building": "B",
+      "capacity": 60,
+      "power_model": {
+        "base_kw": 0.15,
+        "lights_kw": 0.4,
+        "hvac_kw": 1.6
+      },
+      "shape": {
+        "x": 378,
+        "y": 385,
+        "w": 78,
+        "h": 75
+      }
+    },
+    {
+      "id": "COR-B",
+      "name": "Corridor B",
+      "type": "corridor",
+      "building": "B",
+      "shape": {
+        "x": 50,
+        "y": 358,
+        "w": 406,
+        "h": 24
+      }
+    },
+    {
+      "id": "L1",
+      "name": "Computer Lab",
+      "type": "lab",
+      "building": "LAB",
+      "capacity": 40,
+      "equipment_total": 40,
+      "critical": true,
+      "power_model": {
+        "base_kw": 0.4,
+        "lights_kw": 0.5,
+        "hvac_kw": 2.0,
+        "per_equipment_kw": 0.18
+      },
+      "shape": {
+        "x": 510,
+        "y": 50,
+        "w": 120,
+        "h": 90
+      }
+    },
+    {
+      "id": "L2",
+      "name": "Electronics Lab",
+      "type": "lab",
+      "building": "LAB",
+      "capacity": 30,
+      "equipment_total": 30,
+      "critical": false,
+      "power_model": {
+        "base_kw": 0.4,
+        "lights_kw": 0.5,
+        "hvac_kw": 2.0,
+        "per_equipment_kw": 0.25
+      },
+      "shape": {
+        "x": 635,
+        "y": 50,
+        "w": 120,
+        "h": 90
+      }
+    },
+    {
+      "id": "L3",
+      "name": "Physics Lab",
+      "type": "lab",
+      "building": "LAB",
+      "capacity": 30,
+      "equipment_total": 30,
+      "critical": false,
+      "power_model": {
+        "base_kw": 0.4,
+        "lights_kw": 0.5,
+        "hvac_kw": 2.0,
+        "per_equipment_kw": 0.12
+      },
+      "shape": {
+        "x": 510,
+        "y": 145,
+        "w": 120,
+        "h": 90
+      }
+    },
+    {
+      "id": "L4",
+      "name": "Chemistry Lab",
+      "type": "lab",
+      "building": "LAB",
+      "capacity": 30,
+      "equipment_total": 30,
+      "critical": true,
+      "power_model": {
+        "base_kw": 0.4,
+        "lights_kw": 0.5,
+        "hvac_kw": 2.0,
+        "per_equipment_kw": 0.2
+      },
+      "shape": {
+        "x": 635,
+        "y": 145,
+        "w": 120,
+        "h": 90
+      }
+    },
+    {
+      "id": "LIB",
+      "name": "Central Library",
+      "type": "library",
+      "building": "LIB",
+      "capacity": 250,
+      "power_model": {
+        "base_kw": 1.0,
+        "lights_kw": 2.5,
+        "hvac_kw": 6.0
+      },
+      "shape": {
+        "x": 510,
+        "y": 280,
+        "w": 245,
+        "h": 180
+      }
+    },
+    {
+      "id": "P1",
+      "name": "Staff Parking",
+      "type": "parking",
+      "building": "PARK",
+      "capacity": 40,
+      "shape": {
+        "x": 810,
+        "y": 50,
+        "w": 150,
+        "h": 180
+      }
+    },
+    {
+      "id": "P2",
+      "name": "Student Parking",
+      "type": "parking",
+      "building": "PARK",
+      "capacity": 80,
+      "shape": {
+        "x": 810,
+        "y": 280,
+        "w": 150,
+        "h": 180
+      }
+    },
+    {
+      "id": "WT1",
+      "name": "Water Tank 1",
+      "type": "water_tank",
+      "building": "UTIL",
+      "capacity_l": 50000,
+      "pump_lpm": 600,
+      "shape": {
+        "x": 50,
+        "y": 520,
+        "w": 110,
+        "h": 90
+      }
+    },
+    {
+      "id": "WT2",
+      "name": "Water Tank 2",
+      "type": "water_tank",
+      "building": "UTIL",
+      "capacity_l": 30000,
+      "pump_lpm": 400,
+      "shape": {
+        "x": 180,
+        "y": 520,
+        "w": 110,
+        "h": 90
+      }
+    },
+    {
+      "id": "EM-A",
+      "name": "Energy Meter A",
+      "type": "energy_meter",
+      "building": "A",
+      "shape": null
+    },
+    {
+      "id": "EM-B",
+      "name": "Energy Meter B",
+      "type": "energy_meter",
+      "building": "B",
+      "shape": null
+    },
+    {
+      "id": "EM-LAB",
+      "name": "Energy Meter LAB",
+      "type": "energy_meter",
+      "building": "LAB",
+      "shape": null
+    },
+    {
+      "id": "EM-LIB",
+      "name": "Energy Meter LIB",
+      "type": "energy_meter",
+      "building": "LIB",
+      "shape": null
+    }
+  ]
+}

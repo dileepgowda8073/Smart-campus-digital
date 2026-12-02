@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: frontend } }
+  template:
+    metadata: { labels: { app: frontend } }
+    spec:
+      containers:
+        - name: frontend
+          image: campus-twin/frontend
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 80 }]
+          env:
+            # nginx re-resolves the backend through cluster DNS (full name: nginx ignores search domains)
+            - { name: NGINX_RESOLVER, value: kube-dns.kube-system.svc.cluster.local }
+            - { name: BACKEND_URL, value: "http://backend.campus-twin.svc.cluster.local:8000" }
+          readinessProbe: { httpGet: { path: /, port: http } }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector: { app: frontend }
+  ports: [{ name: http, port: 80, targetPort: http }]

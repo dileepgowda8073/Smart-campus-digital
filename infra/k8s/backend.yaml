@@ -1,0 +1,44 @@
+# The twin keeps live state in memory, so it runs as a single replica.
+# Scaling out = MQTT shared subscriptions + shared state (e.g. Redis) - see docs/architecture.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels: { app: backend }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: backend } }
+  template:
+    metadata:
+      labels: { app: backend }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics/
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: backend
+          image: campus-twin/backend
+          imagePullPolicy: IfNotPresent
+          envFrom: [{ secretRef: { name: campus-twin-secrets } }]
+          env:
+            - { name: MQTT_HOST, value: mosquitto }
+            - { name: CORS_ORIGINS, value: "http://campus-twin.local" }
+            # On EKS: set S3_BUCKET and give the pod an IAM role (IRSA) - no access keys needed.
+            - { name: S3_BUCKET, value: "" }
+          ports: [{ name: http, containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /api/health, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /api/health, port: http }, initialDelaySeconds: 30, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector: { app: backend }
+  ports: [{ name: http, port: 8000, targetPort: http }]

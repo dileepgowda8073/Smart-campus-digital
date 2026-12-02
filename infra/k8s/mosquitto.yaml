@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  labels: { app: mosquitto }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mosquitto } }
+  template:
+    metadata: { labels: { app: mosquitto } }
+    spec:
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2.0.20
+          command: ["sh", "-c"]
+          args:
+            - >-
+              touch /mosquitto/data/passwd && chmod 0700 /mosquitto/data/passwd &&
+              mosquitto_passwd -b /mosquitto/data/passwd "$MQTT_USERNAME" "$MQTT_PASSWORD" &&
+              chown mosquitto:mosquitto /mosquitto/data/passwd &&
+              exec mosquitto -c /mosquitto/config/mosquitto.conf
+          envFrom: [{ secretRef: { name: campus-twin-secrets } }]
+          ports:
+            - { name: mqtt, containerPort: 1883 }
+            - { name: mqtt-ws, containerPort: 9001 }
+          readinessProbe: { tcpSocket: { port: 1883 }, periodSeconds: 5 }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: config, mountPath: /mosquitto/config }
+            - { name: data, mountPath: /mosquitto/data }
+      volumes:
+        - name: config
+          configMap: { name: mosquitto-config }
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+spec:
+  selector: { app: mosquitto }
+  ports:
+    - { name: mqtt, port: 1883, targetPort: 1883 }
+    - { name: mqtt-ws, port: 9001, targetPort: 9001 }

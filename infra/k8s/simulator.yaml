@@ -1,0 +1,23 @@
+# Virtual sensor nodes. Remove once real ESP32 devices are connected.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: simulator } }
+  template:
+    metadata: { labels: { app: simulator } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: simulator
+          image: campus-twin/simulator
+          imagePullPolicy: IfNotPresent
+          envFrom: [{ secretRef: { name: campus-twin-secrets } }]
+          env:
+            - { name: MQTT_HOST, value: mosquitto }
+            - { name: SIM_SPEED, value: "30" }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }

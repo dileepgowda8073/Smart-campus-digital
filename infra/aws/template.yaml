@@ -1,0 +1,60 @@
+# AWS SAM template: archive bucket + serverless aggregation Lambda.
+#   sam build -t infra/aws/template.yaml && sam deploy --guided
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Smart Campus Digital Twin - cloud storage and serverless analytics
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Globally unique name for the telemetry archive bucket
+
+Resources:
+  ArchiveBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: tier-raw-telemetry
+            Prefix: telemetry/
+            Status: Enabled
+            Transitions:
+              - { StorageClass: GLACIER_IR, TransitionInDays: 30 }
+
+  AggregateTelemetryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda/
+      Handler: aggregate_telemetry.handler
+      Runtime: python3.12
+      MemorySize: 256
+      Timeout: 60
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref BucketName }
+        - S3WritePolicy: { BucketName: !Ref BucketName }
+      Events:
+        NewTelemetry:
+          Type: S3
+          Properties:
+            Bucket: !Ref ArchiveBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - { Name: prefix, Value: telemetry/ }
+                  - { Name: suffix, Value: .jsonl.gz }
+
+Outputs:
+  BucketName:
+    Value: !Ref ArchiveBucket
+  FunctionArn:
+    Value: !GetAtt AggregateTelemetryFunction.Arn

@@ -1,0 +1,13 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: campus-twin
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"   # keep dashboard WebSockets open
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: campus-twin.local
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: frontend, port: { number: 80 } } } }
